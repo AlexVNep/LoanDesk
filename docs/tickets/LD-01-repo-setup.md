@@ -14,7 +14,9 @@ Create the app and the tooling every later ticket relies on, so that from LD-02 
 - Jest configured for TypeScript and running against a real, throwaway MongoDB (for example `mongodb-memory-server`). Each test file starts from an empty database.
 - Playwright installed, with one smoke test that loads the home page.
 - `.env.example` listing every variable the app needs, with placeholder values. Real `.env` files are git-ignored.
-- pnpm as the package manager, with its version pinned in `package.json` (the `packageManager` field). Commit `pnpm-lock.yaml`; there's no `package-lock.json`.
+- Pinned tool versions:
+  - Node.js 26, pinned in `.nvmrc` and in `package.json` as `"engines": { "node": ">=26" }`, so every terminal uses the same Node and the same global tools.
+  - pnpm 10.33.2, the same version as the main Merlynn repo (`aiea`), pinned in `package.json` as `"packageManager": "pnpm@10.33.2"`. Commit `pnpm-lock.yaml`; there's no `package-lock.json`.
 - Scripts in `package.json`: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`.
 - `docs/ai-log.md` with an empty table: date, tool, what you asked, what you did with it.
 - A short `README.md` covering install and the scripts. LD-11 finishes it.
@@ -42,4 +44,4 @@ Models other than whatever the sample test needs, auth, any UI beyond a placehol
 ## Notes
 
 - Don't create models for later tickets now. Each model arrives with the ticket that first needs it, so a test drives its shape.
-- pnpm 10 doesn't run dependencies' install scripts until you approve them (`pnpm approve-builds`). If a package with a native build, such as bcrypt or argon2 in LD-02, fails at runtime, check this first.
+- Since version 10, pnpm doesn't run dependencies' install scripts until you approve them (`pnpm approve-builds`). If a package with a native build, such as bcrypt or argon2 in LD-02, fails at runtime, check this first.

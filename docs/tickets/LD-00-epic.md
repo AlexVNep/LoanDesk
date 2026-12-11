@@ -10,7 +10,7 @@ The app is the vehicle, not the point. The point is to practise the habits the l
 
 ## Stack
 
-Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, MongoDB with Mongoose 9, NextAuth 4 (credentials provider), Zod 4, React Hook Form, TanStack Query, Jest, Playwright. pnpm as the package manager.
+Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, MongoDB with Mongoose 9, NextAuth 4 (credentials provider), Zod 4, React Hook Form, TanStack Query, Jest, Playwright. Node.js 26, and pnpm 10.33.2 (the same pnpm as the main Merlynn repo).
 
 ## In scope
 

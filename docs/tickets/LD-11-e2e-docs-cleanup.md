@@ -1,31 +1,33 @@
-# LD-11 · End-to-end test, README, decision note, clean-up
+# LD-11 · Main journey test, README, decision note, clean-up
 
 **Type:** Task · **Estimate:** 1 day (day 10) · **Depends on:** all other tickets · **Epic:** [LD-00](LD-00-epic.md)
 
 ## Summary
 
-Prove the main journey works end to end, document the project so someone else can run it, write up one trade-off, and leave the codebase clean.
+Prove the features work together across the whole journey, document the project so someone else can run it, write up one trade-off, and leave the codebase clean.
 
-This ticket can be two or three PRs (end-to-end tests, docs, clean-up). Keep them separate.
+This ticket can be two or three PRs (journey test, docs, clean-up). Keep them separate.
 
 ## Scope
 
-**1. Playwright: main journey**
+**1. Main journey test (Jest)**
+
+One Jest test file that walks through the journey by calling the server actions and queries in order, against the real test database, the way the pages would. There's no browser in this project (see the epic's changes from the original plan), so this is the test that proves the tickets fit together.
 
 1. An owner signs up, creates a group and adds an item.
-2. The owner invites a second person as a member and copies the link.
-3. The second person signs up through the link and joins the group.
+2. The owner invites a second person as a member.
+3. The second person signs up and accepts the invite with its token, and joins the group.
 4. The member books the item.
 5. The owner tries to book overlapping dates and is rejected.
-6. The owner opens the audit log and sees the booking and the rejected attempt.
+6. The owner reads the audit log and sees the booking and the rejected attempt.
 
-**2. Playwright: one failure path**
+**2. One failure path, in the same file**
 
-- A member who goes straight to the audit log URL is denied.
+- The member from step 3 asks for the audit log and is denied. This checks that accepting the invite gave them the member role and not owner.
 
 **3. README**
 
-What the app is, setup, environment variables, scripts, how to run each test suite, a few lines on the project structure, and known limitations.
+What the app is, setup, environment variables, scripts, how to run the tests, a few lines on the project structure, and known limitations (including that there are no browser tests).
 
 **4. Decision note**
 
@@ -41,8 +43,9 @@ Make sure `docs/ai-log.md` is complete.
 
 ## Acceptance criteria
 
-- The end-to-end tests pass from an empty database, and pass again when run a second time straight after.
-- Someone new can clone the repo, follow the README, and get the app and every test suite running without asking you anything.
+- The journey test passes as part of `pnpm test`, starting from an empty database like every other test file.
+- The journey test calls the same server actions the pages use. It doesn't insert documents directly to set things up.
+- Someone new can clone the repo, follow the README, and get the app and the tests running without asking you anything.
 - The decision note covers context, options, decision and consequences.
 - The clean-up PR only removes and tidies. It doesn't change behaviour. A bug found during clean-up gets its own ticket and PR.
 

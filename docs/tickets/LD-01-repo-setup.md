@@ -14,18 +14,19 @@ Create the app and the tooling every later ticket relies on, so that from LD-02 
 - Jest configured for TypeScript and running against a real, throwaway MongoDB (for example `mongodb-memory-server`). Each test file starts from an empty database.
 - Playwright installed, with one smoke test that loads the home page.
 - `.env.example` listing every variable the app needs, with placeholder values. Real `.env` files are git-ignored.
-- npm scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`.
+- pnpm as the package manager, with its version pinned in `package.json` (the `packageManager` field). Commit `pnpm-lock.yaml`; there's no `package-lock.json`.
+- Scripts in `package.json`: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`.
 - `docs/ai-log.md` with an empty table: date, tool, what you asked, what you did with it.
 - A short `README.md` covering install and the scripts. LD-11 finishes it.
 - `docs/tickets/` committed in the first commit.
 
 ## Acceptance criteria
 
-- On a fresh clone, `npm install`, copying `.env.example` to `.env.local` and `npm run dev` serves the home page.
-- `npm test` runs a sample test that writes a document to MongoDB and reads it back. It passes without a MongoDB server installed or running on the machine.
+- On a fresh clone, `pnpm install`, copying `.env.example` to `.env.local` and `pnpm dev` serves the home page.
+- `pnpm test` runs a sample test that writes a document to MongoDB and reads it back. It passes without a MongoDB server installed or running on the machine.
 - Tests don't share data: a document written in one test file isn't visible in another.
-- `npm run test:e2e` passes.
-- `npm run lint` and `npm run typecheck` pass with no warnings.
+- `pnpm test:e2e` passes.
+- `pnpm lint` and `pnpm typecheck` pass with no warnings.
 - Starting the app with a required variable missing (for example the MongoDB URI) fails straight away with an error naming that variable, not a vague connection error later.
 
 ## Tests
@@ -41,3 +42,4 @@ Models other than whatever the sample test needs, auth, any UI beyond a placehol
 ## Notes
 
 - Don't create models for later tickets now. Each model arrives with the ticket that first needs it, so a test drives its shape.
+- pnpm 10 doesn't run dependencies' install scripts until you approve them (`pnpm approve-builds`). If a package with a native build, such as bcrypt or argon2 in LD-02, fails at runtime, check this first.

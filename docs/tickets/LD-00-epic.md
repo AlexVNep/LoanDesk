@@ -10,7 +10,7 @@ The app is the vehicle, not the point. The point is to practise the habits the l
 
 ## Stack
 
-Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, MongoDB with Mongoose 9, NextAuth 4 (credentials provider), Zod 4, React Hook Form, TanStack Query, Jest, Playwright.
+Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, MongoDB with Mongoose 9, NextAuth 4 (credentials provider), Zod 4, React Hook Form, TanStack Query, Jest, Playwright. pnpm as the package manager.
 
 ## In scope
 
@@ -70,14 +70,14 @@ Two changes from the original plan:
 
 ## Workflow
 
-1. One branch per ticket, named after it: `LD-05-invites`.
+1. One branch per ticket, named after it and cut from `develop`: `LD-05-invites`.
 2. Write the failing test first, then the code that makes it pass. Commit in that order so the history shows it.
 3. Small conventional commits that name the ticket: `feat(invites): reject expired invites (LD-05)`.
-4. One PR per ticket, using the template below. Tell me when it's ready and I'll review it.
+4. One PR per ticket, targeting `develop`, using the template below. Tell me when it's ready and I'll review it.
 5. Answer review comments with new commits rather than rewriting history, so I can see what changed.
-6. Merge after approval. If you're waiting on review, you can branch the next ticket off the current one, but keep the PRs separate.
+6. Merge into `develop` after approval. If you're waiting on review, you can branch the next ticket off the current one, but keep the PRs separate.
 
-If the repo has no remote, tell me the branch name and paste the PR description in chat. I'll review the diff against `main`.
+`main` holds the last known-good state. Merge `develop` into `main` at milestones you choose, at the latest when LD-11 is done.
 
 ### PR template
 

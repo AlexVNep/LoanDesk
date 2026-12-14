@@ -114,11 +114,15 @@ Every ticket, before it's ready for review:
 
 ## AI use
 
-Looking things up in docs is fine. Generated implementation code isn't, and that includes asking me to write it. I'll review, explain, answer questions and point you at docs, but I won't write the implementation unless you ask for a specific piece.
+From LD-02 on, this is a guided project, as your supervisor decided on 14 December 2026. For each ticket I write a step-by-step guide in `docs/guides/`. It gives the code to write, explains why it's written that way, and ends every step with a check and a commit. I've checked each guide's code against the tests, lint, the type check and a production build, and in the browser, before you get it.
 
-Tests are the exception, agreed with your senior developer on 14 December 2026: I write the tests when you need them, and you write the code that makes them pass. Read each test before you commit it, and be ready to explain what it checks in your PR.
+I also write the tests, as agreed with your senior developer on 14 December 2026.
 
-Keep a short log in `docs/ai-log.md`: date, tool, what you asked, and what you did with the answer.
+You work through the guide yourself: type the code, run the checks, make the commits and open the PR. I review the PR against the ticket as before. Be ready to explain any line of it in your own words. If a step in a guide doesn't work, tell me rather than working around it, so the guide gets fixed.
+
+I write each guide when you start its ticket, so that it builds on the code you actually have.
+
+Keep a short log in `docs/ai-log.md`: date, tool, what you asked, and what you did with the answer. I add the rows for the guides and tests I write.
 
 ## Review
 

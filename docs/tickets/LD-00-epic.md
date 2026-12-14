@@ -114,7 +114,9 @@ Every ticket, before it's ready for review:
 
 ## AI use
 
-Looking things up in docs is fine. Generated code isn't, and that includes asking me to write it. I'll review, explain, answer questions and point you at docs, but I won't write the implementation.
+Looking things up in docs is fine. Generated implementation code isn't, and that includes asking me to write it. I'll review, explain, answer questions and point you at docs, but I won't write the implementation unless you ask for a specific piece.
+
+Tests are the exception, agreed with your senior developer on 14 December 2026: I write the tests when you need them, and you write the code that makes them pass. Read each test before you commit it, and be ready to explain what it checks in your PR.
 
 Keep a short log in `docs/ai-log.md`: date, tool, what you asked, and what you did with the answer.
 

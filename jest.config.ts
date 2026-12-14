@@ -10,6 +10,9 @@ const config: Config = {
   globalSetup: "<rootDir>/test/globalSetup.ts",
   globalTeardown: "<rootDir>/test/globalTearDown.ts",
 
+  // Test values for the NextAuth variables, set before each test file loads.
+  setupFiles: ["<rootDir>/test/setupEnv.ts"],
+
   // A fresh database for each test file, dropped when the file finishes.
   setupFilesAfterEnv: ["<rootDir>/test/setupDatabase.ts"],
 

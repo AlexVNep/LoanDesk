@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Loan Desk
 
-## Getting Started
+A small multi-tenant app where groups lend and book shared equipment, with role-based access and an audit trail. It's a two-week practice project: the plan and tickets are in [docs/tickets](docs/tickets/LD-00-epic.md).
 
-First, run the development server:
+## Requirements
+
+- **Node.js 26.** The version is in `.nvmrc`, so with nvm, `nvm use` picks it up.
+- **pnpm 10.33.2**, as pinned in `package.json`.
+- **A MongoDB server** to run the app. The tests don't need one: they start their own in-memory MongoDB.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+nvm use
+pnpm install
+cp .env.example .env.local   # then set the values for your machine
+pnpm dev                     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`pnpm install` may report that it skipped the install scripts of `mongodb-memory-server` and `@parcel/watcher`. That's expected. The MongoDB binary the tests use is downloaded on the first `pnpm test` instead, which takes a while once (a few hundred MB) and is cached after that.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | What it is |
+|---|---|---|
+| `MONGODB_URI` | Yes | MongoDB connection string, starting with `mongodb://` or `mongodb+srv://` |
 
-## Learn More
+The app checks these when the server starts (`src/instrumentation.ts`). If one is missing or invalid, the server stops with an error naming it.
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Script | What it does |
+|---|---|
+| `pnpm dev` | Runs the development server with hot reload |
+| `pnpm build` | Builds for production |
+| `pnpm start` | Serves the production build |
+| `pnpm lint` | Runs ESLint |
+| `pnpm lint:fix` | Runs ESLint and fixes what it can |
+| `pnpm typecheck` | Checks types with TypeScript, without writing files |
+| `pnpm test` | Runs the Jest tests against an in-memory MongoDB |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
+`pnpm test` starts one in-memory MongoDB for the whole run and gives each test file its own empty database, which is dropped when the file finishes. The setup is in `test/`. Test files sit next to the code they test, as `*.test.ts`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Jest runs with Node's `--experimental-vm-modules` flag, because the MongoDB driver loads a Node module in a way Jest only allows with it. Each run therefore prints an `ExperimentalWarning`, which is harmless.

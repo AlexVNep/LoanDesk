@@ -10,7 +10,7 @@ The app is the vehicle, not the point. The point is to practise the habits the l
 
 ## Stack
 
-Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, MongoDB with Mongoose 9, NextAuth 4 (credentials provider), Zod 4, React Hook Form, TanStack Query, Jest, Playwright. Node.js 26, and pnpm 10.33.2 (the same pnpm as the main Merlynn repo).
+Next.js 16 (App Router, server actions), React 19, TypeScript, Tailwind 4, MongoDB with Mongoose 9, NextAuth 4 (credentials provider), Zod 4, React Hook Form, TanStack Query, Jest. Node.js 26, and pnpm 10.33.2 (the same pnpm as the main Merlynn repo).
 
 ## In scope
 
@@ -61,12 +61,13 @@ These apply to every ticket.
 | [LD-08](LD-08-bookings-create.md) | Bookings: create with overlap prevention | 7–8 | LD-06 |
 | [LD-09](LD-09-bookings-cancel.md) | Bookings: cancel | 8 | LD-08 |
 | [LD-10](LD-10-audit-log-viewer.md) | Audit log viewer | 9 | LD-04 |
-| [LD-11](LD-11-e2e-docs-cleanup.md) | End-to-end test, README, decision note, clean-up | 10 | all |
+| [LD-11](LD-11-e2e-docs-cleanup.md) | Main journey test, README, decision note, clean-up | 10 | all |
 
-Two changes from the original plan:
+Three changes from the original plan:
 
 1. Audit events are written from LD-04 onward instead of being added on day 9. Adding them on day 9 would mean one PR touching every action. Day 9 is now only the viewer.
 2. The dashboard, which had no day, sits with equipment on day 6.
+3. No Playwright (decided 11 December 2026). The brief lists it in the stack and asks for a Playwright flow on day 10. Instead, LD-11 tests the main journey with Jest by calling the server actions in order. That still proves the features work together on the server, but no test opens the pages in a browser, so a broken form or link would only show up by hand.
 
 ## Workflow
 
@@ -113,7 +114,9 @@ Every ticket, before it's ready for review:
 
 ## AI use
 
-Looking things up in docs is fine. Generated code isn't, and that includes asking me to write it. I'll review, explain, answer questions and point you at docs, but I won't write the implementation.
+Looking things up in docs is fine. Generated implementation code isn't, and that includes asking me to write it. I'll review, explain, answer questions and point you at docs, but I won't write the implementation unless you ask for a specific piece.
+
+Tests are the exception, agreed with your senior developer on 14 December 2026: I write the tests when you need them, and you write the code that makes them pass. Read each test before you commit it, and be ready to explain what it checks in your PR.
 
 Keep a short log in `docs/ai-log.md`: date, tool, what you asked, and what you did with the answer.
 

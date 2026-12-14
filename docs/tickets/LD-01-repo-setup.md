@@ -12,12 +12,11 @@ Create the app and the tooling every later ticket relies on, so that from LD-02 
 - A MongoDB connection through Mongoose that's reused across hot reloads and server action calls, not opened per request.
 - Environment variables validated at startup.
 - Jest configured for TypeScript and running against a real, throwaway MongoDB (for example `mongodb-memory-server`). Each test file starts from an empty database.
-- Playwright installed, with one smoke test that loads the home page.
 - `.env.example` listing every variable the app needs, with placeholder values. Real `.env` files are git-ignored.
 - Pinned tool versions:
   - Node.js 26, pinned in `.nvmrc` and in `package.json` as `"engines": { "node": ">=26" }`, so every terminal uses the same Node and the same global tools.
   - pnpm 10.33.2, the same version as the main Merlynn repo (`aiea`), pinned in `package.json` as `"packageManager": "pnpm@10.33.2"`. Commit `pnpm-lock.yaml`; there's no `package-lock.json`.
-- Scripts in `package.json`: `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`.
+- Scripts in `package.json`: `dev`, `build`, `lint`, `typecheck`, `test`.
 - `docs/ai-log.md` with an empty table: date, tool, what you asked, what you did with it.
 - A short `README.md` covering install and the scripts. LD-11 finishes it.
 - `docs/tickets/` committed in the first commit.
@@ -27,7 +26,6 @@ Create the app and the tooling every later ticket relies on, so that from LD-02 
 - On a fresh clone, `pnpm install`, copying `.env.example` to `.env.local` and `pnpm dev` serves the home page.
 - `pnpm test` runs a sample test that writes a document to MongoDB and reads it back. It passes without a MongoDB server installed or running on the machine.
 - Tests don't share data: a document written in one test file isn't visible in another.
-- `pnpm test:e2e` passes.
 - `pnpm lint` and `pnpm typecheck` pass with no warnings.
 - Starting the app with a required variable missing (for example the MongoDB URI) fails straight away with an error naming that variable, not a vague connection error later.
 
@@ -35,11 +33,10 @@ Create the app and the tooling every later ticket relies on, so that from LD-02 
 
 - The sample database round-trip.
 - Env validation: missing variable fails with a message naming it; valid env passes.
-- The Playwright smoke test.
 
 ## Out of scope
 
-Models other than whatever the sample test needs, auth, any UI beyond a placeholder home page, CI.
+Models other than whatever the sample test needs, auth, any UI beyond a placeholder home page, CI, browser tests (see the epic's changes from the original plan).
 
 ## Notes
 

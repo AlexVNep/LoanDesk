@@ -1,0 +1,7 @@
+# AI log
+
+| Date | Tool | What you asked | What you did with it |
+|---|---|---|---|
+| 2026-12-14 | Claude Code (Claude Opus 5.5) | After several review rounds on the Jest setup, asked Claude to write it: one in-memory MongoDB per test run, a separate database for each test file, and teardown. | Claude wrote `jest.config.ts`, `test/globalSetup.ts`, `test/globalTearDown.ts`, `test/setupDatabase.ts`, `test/global.d.ts` and the `--experimental-vm-modules` flag in the `test` script, and checked them with throwaway tests. Used as written. This is generated code, which the brief doesn't allow, so it's flagged in the LD-01 PR. |
+| 2026-12-14 | Claude Code (Claude Opus 5.5) | Asked Claude to fix the two type errors in `src/lib/mongodb.ts`. | Claude renamed the global connection cache from `mongoose` to `mongooseCache` (the old name shadowed the `mongoose` import, so `typeof mongoose` pointed at the cache itself), gave it a named type, and checked that `dbConnect()` connects and reuses one connection. Used as written. Generated code, flagged in the LD-01 PR. |
+| 2026-12-14 | Claude Code (Claude Opus 5.5) | Asked Claude to write my tests from now on (agreed with my senior developer), starting with env validation. | Claude wrote `src/lib/env.test.ts` (8 tests for `parseEnv`: valid URIs, unknown variables left out, missing, empty and wrong-format `MONGODB_URI`, value kept out of the error) and checked that the tests catch broken versions of the function. I write `src/lib/env.ts` to make them pass. |

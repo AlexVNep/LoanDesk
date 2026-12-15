@@ -4,10 +4,10 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 import Field from "@/components/Field";
-import { signUp, type SignUpState } from "./actions";
+import { signUp, type SignupState } from "./actions";
 
 type FormState = {
-  result: SignUpState;
+  result: SignupState;
   // What was typed, so a mistake doesn't empty the form. Never the password.
   name: string;
   email: string;

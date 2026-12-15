@@ -32,15 +32,12 @@ export function SignInForm() {
     return { error: "Invalid email or password", email };
   }
 
-  const [state, formAction, pending] = useActionState<FormState>(
-    submit,
-    initialState,
-  );
+  const [state, formAction, pending] = useActionState(submit, initialState);
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-4">
       {state.error && (
-        <p className="rounded bg-red-50 p-3 text-sm text-red-700">
+        <p className="rounded bg-red-50 p-3 text-sm text-red-700" role="alert">
           {state.error}
         </p>
       )}

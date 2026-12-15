@@ -27,7 +27,7 @@ export async function verifyCredentials(
   return { id: user._id.toString(), name: user.name, email: user.email };
 }
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
   pages: { signIn: "/signin" },
   providers: [

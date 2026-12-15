@@ -468,6 +468,8 @@ pnpm dev
 
 Open <http://localhost:3000/api/auth/providers>. You should see some JSON with a `credentials` entry.
 
+If you get a 404 page instead, check the folder names. Next.js builds the URL from them, so the path must be exactly `src/app/api/auth/[...nextauth]/route.ts`. A misspelled folder, such as `apt` for `api`, gives a 404 without any other error.
+
 If the server stops as it starts with `Invalid environment variables`, go back to step 2c. Stop the server with Ctrl+C.
 
 **Commit.**
@@ -1005,6 +1007,7 @@ Then tell me the PR is ready, and I'll review it.
 | `OverwriteModelError: Cannot overwrite 'User' model` | Step 3: the last lines of `src/models/User.ts` |
 | A second sign-up with the same email crashes with `E11000 duplicate key error` | Step 4: the `try`/`catch` and `isDuplicateKeyError` |
 | `Property 'id' does not exist` on `session.user` | Step 5: `src/types/next-auth.d.ts` is missing or misspelled |
+| A 404 page at `/api/auth/providers` | Step 6: a folder name in `src/app/api/auth/[...nextauth]/` is misspelled |
 | The browser says the page redirected too many times | Step 7: `signin$` is missing from the proxy's matcher |
 | The sign-in page loads without its styles | Step 7: `_next/static/` is missing from the matcher |
 | `pnpm build` fails with "uncached or runtime data during prerendering" | Step 9: something reads the session outside a `<Suspense>` boundary |

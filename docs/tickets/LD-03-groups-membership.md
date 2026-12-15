@@ -1,6 +1,6 @@
 # LD-03 · Groups and membership (first vertical slice)
 
-**Type:** Story · **Estimate:** 1 day (day 2) · **Depends on:** LD-02 · **Epic:** [LD-00](LD-00-epic.md)
+**Type:** Story · **Estimate:** 1 day (day 2) · **Depends on:** LD-02 · **Epic:** [LD-00](LD-00-epic.md) · **Guide:** [step by step](../guides/LD-03-groups-membership.md)
 
 ## Story
 

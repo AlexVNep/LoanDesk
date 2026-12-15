@@ -21,23 +21,25 @@ pnpm dev                     # http://localhost:3000
 
 ## Environment variables
 
-| Variable | Required | What it is |
-|---|---|---|
-| `MONGODB_URI` | Yes | MongoDB connection string, starting with `mongodb://` or `mongodb+srv://` |
+| Variable          | Required | What it is                                                                          |
+| ----------------- | -------- | ----------------------------------------------------------------------------------- |
+| `MONGODB_URI`     | Yes      | MongoDB connection string, starting with `mongodb://` or `mongodb+srv://`           |
+| `NEXTAUTH_SECRET` | Yes      | Signs the session cookies. At least 32 random characters: `openssl rand -base64 32` |
+| `NEXTAUTH_URL`    | Yes      | The app's address, such as `http://localhost:3000`                                  |
 
 The app checks these when the server starts (`src/instrumentation.ts`). If one is missing or invalid, the server stops with an error naming it.
 
 ## Scripts
 
-| Script | What it does |
-|---|---|
-| `pnpm dev` | Runs the development server with hot reload |
-| `pnpm build` | Builds for production |
-| `pnpm start` | Serves the production build |
-| `pnpm lint` | Runs ESLint |
-| `pnpm lint:fix` | Runs ESLint and fixes what it can |
+| Script           | What it does                                        |
+| ---------------- | --------------------------------------------------- |
+| `pnpm dev`       | Runs the development server with hot reload         |
+| `pnpm build`     | Builds for production                               |
+| `pnpm start`     | Serves the production build                         |
+| `pnpm lint`      | Runs ESLint                                         |
+| `pnpm lint:fix`  | Runs ESLint and fixes what it can                   |
 | `pnpm typecheck` | Checks types with TypeScript, without writing files |
-| `pnpm test` | Runs the Jest tests against an in-memory MongoDB |
+| `pnpm test`      | Runs the Jest tests against an in-memory MongoDB    |
 
 ## Tests
 

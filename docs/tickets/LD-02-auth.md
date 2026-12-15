@@ -1,6 +1,6 @@
 # LD-02 · Sign up, sign in, sign out
 
-**Type:** Story · **Estimate:** 1 day (days 1–2) · **Depends on:** LD-01 · **Epic:** [LD-00](LD-00-epic.md)
+**Type:** Story · **Estimate:** 1 day (days 1–2) · **Depends on:** LD-01 · **Epic:** [LD-00](LD-00-epic.md) · **Guide:** [step by step](../guides/LD-02-auth.md)
 
 ## Story
 

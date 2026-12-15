@@ -8,6 +8,15 @@ const envSchema = z.object({
       /^mongodb(\+srv)?:\/\//,
       "must start with mongodb:// or mongodb+srv://",
     ),
+  NEXTAUTH_SECRET: z
+    .string({ error: "is required" })
+    .min(32, "must be at least 32 characters"),
+  NEXTAUTH_URL: z
+    .string({ error: "is required" })
+    .regex(
+      /^https?:\/\/\S+$/,
+      "must start with http:// or https:// and be a valid URL",
+    ),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -29,7 +38,9 @@ export function parseEnv(env: Record<string, string | undefined>): Env {
       }
     }
 
-    const lines = [...problems].map(([name, message]) => `  ${name} ${message}`);
+    const lines = [...problems].map(
+      ([name, message]) => `  ${name} ${message}`,
+    );
     throw new Error(
       [
         "Invalid environment variables:",

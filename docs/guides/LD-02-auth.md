@@ -1004,7 +1004,7 @@ Then tell me the PR is ready, and I'll review it.
 |---|---|
 | `Invalid environment variables` when the server starts, naming `NEXTAUTH_SECRET` or `NEXTAUTH_URL` | Step 2c: the variable is missing from `.env.local`, or the secret is shorter than 32 characters |
 | `Cannot find module 'next-auth/jwt'` (or `bcryptjs`) in the tests | Step 1: the packages aren't installed |
-| `OverwriteModelError: Cannot overwrite 'User' model` | Step 3: the last lines of `src/models/User.ts` |
+| ``OverwriteModelError: Cannot overwrite `User` model once compiled`` | Step 3: the last lines of `src/models/User.ts` |
 | A second sign-up with the same email crashes with `E11000 duplicate key error` | Step 4: the `try`/`catch` and `isDuplicateKeyError` |
 | `Property 'id' does not exist` on `session.user` | Step 5: `src/types/next-auth.d.ts` is missing or misspelled |
 | A 404 page at `/api/auth/providers` | Step 6: a folder name in `src/app/api/auth/[...nextauth]/` is misspelled |

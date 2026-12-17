@@ -5,7 +5,15 @@ export async function proxy(request: NextRequest) {
   // Reads the session cookie and checks its signature with NEXTAUTH_SECRET.
   // A missing, forged, malformed or expired token gives null
   const token = await getToken({ req: request });
-  if (!token) return NextResponse.redirect(new URL("/signin", request.url));
+  if (!token) {
+    // Send them to sign in, then back to the page they asked for.
+    const signIn = new URL("/signin", request.url);
+    signIn.searchParams.set(
+      "returnTo",
+      request.nextUrl.pathname + request.nextUrl.search,
+    );
+    return NextResponse.redirect(signIn);
+  }
 
   return NextResponse.next();
 }

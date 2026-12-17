@@ -1,5 +1,6 @@
 import type { SessionUser } from "@/lib/auth";
 import dbConnect from "@/lib/mongodb";
+import { AuditEvent } from "@/models/AuditEvent";
 import { Group } from "@/models/Group";
 import { Membership } from "@/models/Membership";
 import { User } from "@/models/User";
@@ -17,10 +18,9 @@ jest.mock("next-auth", () => ({
 }));
 
 // createGroup(previousState, formData) is the create-group form's server
-// action. When it works, it creates the group, makes the creator its owner and
-// redirects to the group's page. When the name is invalid, it returns
-// { error, name }: the message to show, and the name as it was typed so the
-// form can keep it.
+// action. It goes through userAction() (src/lib/actions.ts). When it works,
+// it creates the group, makes the creator its owner and redirects to the
+// group's page. Otherwise it returns the wrapper's failure result.
 
 function form(fields: Record<string, string>): FormData {
   const data = new FormData();
@@ -37,6 +37,23 @@ async function counts() {
   };
 }
 
+// The one audit event the call under test wrote, with ids as strings.
+async function theAuditEvent() {
+  const events = await AuditEvent.find().lean();
+  expect(events).toHaveLength(1);
+  const [event] = events;
+  return {
+    actor: event.actor?.toString() ?? null,
+    group: event.group?.toString() ?? null,
+    action: event.action,
+    target: event.target
+      ? { type: event.target.type, id: event.target.id.toString() }
+      : null,
+    outcome: event.outcome,
+    reason: event.reason,
+  };
+}
+
 let sam: SessionUser;
 
 beforeAll(async () => {
@@ -50,8 +67,15 @@ beforeAll(async () => {
   sam = { id: user._id.toString(), name: user.name, email: user.email };
 });
 
-beforeEach(() => {
+beforeEach(async () => {
+  // Audit events can't be deleted through the model, so empty the collection
+  // through the database driver.
+  await AuditEvent.collection.deleteMany({});
   signInAs(sam);
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 describe("createGroup", () => {
@@ -72,6 +96,21 @@ describe("createGroup", () => {
 
     const group = await Group.findOne({ name: "Book club" }).lean();
     expect(outcome).toEqual({ redirect: `/groups/${group?._id.toString()}` });
+  });
+
+  it("records one group.create event, filed under the new group", async () => {
+    await outcomeOf(createGroup(null, form({ name: "Running club" })));
+
+    const group = await Group.findOne({ name: "Running club" }).lean();
+    const groupId = group?._id.toString();
+    expect(await theAuditEvent()).toEqual({
+      actor: sam.id,
+      group: groupId,
+      action: "group.create",
+      target: { type: "group", id: groupId },
+      outcome: "success",
+      reason: null,
+    });
   });
 
   it("trims the name before saving it", async () => {
@@ -98,8 +137,22 @@ describe("createGroup", () => {
 
     const result = await createGroup(null, form({ name }));
 
-    expect(result).toEqual({ error: expect.any(String), name });
+    expect(result).toEqual({
+      ok: false,
+      code: "INVALID_INPUT",
+      message: expect.any(String),
+      fieldErrors: { name: [expect.any(String)] },
+      values: { name },
+    });
     expect(await counts()).toEqual(before);
+    expect(await theAuditEvent()).toEqual({
+      actor: sam.id,
+      group: null,
+      action: "group.create",
+      target: null,
+      outcome: "rejected",
+      reason: "INVALID_INPUT",
+    });
   });
 
   it("rejects a form with no name in it, and creates nothing", async () => {
@@ -107,34 +160,49 @@ describe("createGroup", () => {
 
     const result = await createGroup(null, form({}));
 
-    expect(result).toEqual({ error: expect.any(String), name: "" });
+    expect(result).toMatchObject({
+      ok: false,
+      code: "INVALID_INPUT",
+      fieldErrors: { name: [expect.any(String)] },
+    });
     expect(await counts()).toEqual(before);
   });
 
-  it("sends a signed-out caller to sign in, and creates nothing", async () => {
+  it("denies a signed-out caller, and creates nothing", async () => {
     signOut();
     const before = await counts();
 
-    const outcome = await outcomeOf(createGroup(null, form({ name: "Sneaky club" })));
+    const result = await createGroup(null, form({ name: "Sneaky club" }));
 
-    expect(outcome).toEqual({ redirect: "/signin" });
+    expect(result).toMatchObject({ ok: false, code: "NOT_SIGNED_IN" });
     expect(await counts()).toEqual(before);
+    expect(await theAuditEvent()).toEqual({
+      actor: null,
+      group: null,
+      action: "group.create",
+      target: null,
+      outcome: "denied",
+      reason: "NOT_SIGNED_IN",
+    });
   });
 
   it("removes the group again if the owner membership can't be saved", async () => {
-    const before = await counts();
-    const create = jest
+    jest.spyOn(console, "error").mockImplementation(() => {});
+    jest
       .spyOn(Membership, "create")
       .mockRejectedValueOnce(new Error("Database unavailable"));
+    const before = await counts();
 
-    try {
-      await expect(
-        createGroup(null, form({ name: "Ownerless club" })),
-      ).rejects.toThrow("Database unavailable");
-    } finally {
-      create.mockRestore();
-    }
+    const result = await createGroup(null, form({ name: "Ownerless club" }));
 
+    expect(result).toMatchObject({ ok: false, code: "INTERNAL_ERROR" });
+    expect(JSON.stringify(result)).not.toContain("Database unavailable");
     expect(await counts()).toEqual(before);
+    expect(await theAuditEvent()).toMatchObject({
+      actor: sam.id,
+      action: "group.create",
+      outcome: "error",
+      reason: "INTERNAL_ERROR",
+    });
   });
 });

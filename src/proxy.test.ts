@@ -47,6 +47,16 @@ describe("proxy", () => {
     },
   );
 
+  it.each(["/invites/Zm9vYmFyYmF6", "/groups?page=2"])(
+    "sends a signed-out visitor from %s to sign in, then back there",
+    async (path) => {
+      const target = new URL(String(await redirectFor(path)));
+
+      expect(target.pathname).toBe("/signin");
+      expect(target.searchParams.get("returnTo")).toBe(path);
+    },
+  );
+
   it.each(["/signin", "/signup"])("lets a signed-out visitor open %s", async (path) => {
     expect(await redirectFor(path)).toBeNull();
   });

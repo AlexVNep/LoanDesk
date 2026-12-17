@@ -46,3 +46,13 @@ async function dbConnect() {
 }
 
 export default dbConnect;
+
+// MongoDB's error code for "this would break a unique index".
+export function isDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === 11000
+  );
+}

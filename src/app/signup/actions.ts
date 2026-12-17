@@ -2,7 +2,8 @@
 
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import dbConnect from "@/lib/mongodb";
+import { emailSchema } from "@/lib/email";
+import dbConnect, { isDuplicateKeyError } from "@/lib/mongodb";
 import { User } from "@/models/User";
 
 type Field = "name" | "email" | "password";
@@ -18,11 +19,7 @@ const signUpSchema = z.object({
     .trim()
     .min(1, "Enter your name")
     .max(80, "Use 80 characters or fewer"),
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email("Enter a valid email address.")),
+  email: emailSchema,
   password: z.string().min(8, "Use at least 8 characters"),
 });
 
@@ -66,14 +63,4 @@ export async function signUp(
   }
   // 4. Report success, and nothing else
   return { ok: true };
-}
-
-// MongoDB's error code for "this would break a unique index"
-function isDuplicateKeyError(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    error.code === 11000
-  );
 }

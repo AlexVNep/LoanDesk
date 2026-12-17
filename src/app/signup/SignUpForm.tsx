@@ -15,7 +15,9 @@ type FormState = {
 
 const initialState: FormState = { result: null, name: "", email: "" };
 
-export function SignUpForm() {
+// returnTo is where to go once signed in. The page has already checked that
+// it's a path inside the app.
+export function SignUpForm({ returnTo }: { returnTo: string }) {
   const router = useRouter();
 
   async function submit(
@@ -31,7 +33,11 @@ export function SignUpForm() {
         password: formData.get("password"),
         redirect: false,
       });
-      router.push(signedIn?.ok ? "/groups" : "/signin");
+      router.push(
+        signedIn?.ok
+          ? returnTo
+          : `/signin?${new URLSearchParams({ returnTo })}`,
+      );
     }
 
     return {

@@ -9,7 +9,9 @@ type FormState = { error: string | null; email: string };
 
 const initialState: FormState = { error: null, email: "" };
 
-export function SignInForm() {
+// returnTo is where to go once signed in. The page has already checked that
+// it's a path inside the app.
+export function SignInForm({ returnTo }: { returnTo: string }) {
   const router = useRouter();
 
   async function submit(
@@ -24,7 +26,7 @@ export function SignInForm() {
     });
 
     if (result?.ok) {
-      router.push("/groups");
+      router.push(returnTo);
       return initialState;
     }
 

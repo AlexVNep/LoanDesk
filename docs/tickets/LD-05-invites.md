@@ -1,6 +1,6 @@
 # LD-05 · Invites
 
-**Type:** Story · **Estimate:** 1.5 days (days 3–4) · **Depends on:** LD-04 · **Epic:** [LD-00](LD-00-epic.md)
+**Type:** Story · **Estimate:** 1.5 days (days 3–4) · **Depends on:** LD-04 · **Epic:** [LD-00](LD-00-epic.md) · **Guide:** [step by step](../guides/LD-05-invites.md)
 
 ## Story
 

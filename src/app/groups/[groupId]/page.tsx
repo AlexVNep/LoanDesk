@@ -25,6 +25,14 @@ async function GroupHome({ params }: { params: Promise<{ groupId: string }> }) {
     <>
       <h1 className="text-2xl font-bold">{group.name}</h1>
       <p>Your role: {role}</p>
+      {role === "owner" && (
+        <Link
+          href={`/groups/${group.id}/invites`}
+          className="self-start text-blue-600 underline"
+        >
+          Invites
+        </Link>
+      )}
     </>
   );
 }

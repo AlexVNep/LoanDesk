@@ -2,8 +2,14 @@
 
 import mongoose from "mongoose";
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
-import { type ActionResult, groupAction, Refused } from "@/lib/actions";
+import {
+  type ActionResult,
+  groupAction,
+  Refused,
+  userAction,
+} from "@/lib/actions";
 import { clock } from "@/lib/clock";
 import { emailSchema } from "@/lib/email";
 import {
@@ -154,5 +160,69 @@ export async function revokeInvite(
   const result = await revoke(previous, formData);
   // Take the invite off the pending list.
   if (result.ok) refresh();
+  return result;
+}
+
+// Accepting an invite
+
+// The invitee isn't a member yet, so this is a userAction: it needs only a
+// signed-in user. The invite decides the group, and the event is filed
+// under it, so the group's owners see every attempt.
+const accept = userAction({
+  name: "invite.accept",
+  schema: z.object({ token: z.string() }),
+  run: async ({ token }, { user, setGroup, setTarget }) => {
+    const invite = await Invite.findOne({ tokenHash: hashInviteToken(token) })
+      .select("group email role status expiresAt")
+      .lean();
+    if (!invite) throw unknownInvite();
+
+    const groupId = invite.group.toString();
+    setGroup(groupId);
+    setTarget("invite", invite._id.toString());
+
+    const state = stateOf(invite, clock.now());
+    if (state !== "pending") throw unusable(state);
+
+    // An invite is for one email address. Both are stored lowercased, so
+    // they compare as they are.
+    if (invite.email !== user.email) {
+      throw new Refused(
+        "denied",
+        "WRONG_EMAIL",
+        "This invite was sent to a different email address. Sign in with that address to accept it.",
+      );
+    }
+
+    await changePending(invite._id, "used");
+    try {
+      await Membership.create({
+        user: user.id,
+        group: invite.group,
+        role: invite.role,
+      });
+    } catch (error) {
+      // Without the membership, the invite must still work, so put it back.
+      await Invite.updateOne(
+        { _id: invite._id },
+        { $set: { status: "pending" } },
+      );
+      throw error;
+    }
+
+    return { groupId };
+  },
+});
+
+export type AcceptInviteState = ActionResult<{ groupId: string }> | null;
+
+// On success it opens the group's page. redirect() happens here, after the
+// wrapper has written the audit event, as in createGroup.
+export async function acceptInvite(
+  previous: AcceptInviteState,
+  formData: FormData,
+): Promise<AcceptInviteState> {
+  const result = await accept(previous, formData);
+  if (result.ok) redirect(`/groups/${result.data.groupId}`);
   return result;
 }

@@ -18,24 +18,6 @@ export function canEditEquipment(role: Role): boolean {
   return EQUIPMENT_EDITORS.includes(role);
 }
 
-export type EquipmentSummary = { id: string; name: string };
-
-// The group's active items, sorted by name.
-export async function listActiveEquipment(
-  groupId: string,
-): Promise<EquipmentSummary[]> {
-  await dbConnect();
-  const items = await Equipment.find({ group: groupId, status: "active" })
-    .select("name")
-    // English sorting rules, so "apple" comes before "Banana". Without them
-    // MongoDB puts every capital letter before every lowercase one.
-    .collation({ locale: "en" })
-    .sort({ name: 1 })
-    .lean();
-
-  return items.map((item) => ({ id: item._id.toString(), name: item.name }));
-}
-
 export type EquipmentListItem = {
   id: string;
   name: string;

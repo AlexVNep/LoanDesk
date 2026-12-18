@@ -40,7 +40,7 @@ async function Item({
       <p>Status: {retired ? "Retired" : "Active"}</p>
       {item.description && <p>Description: {item.description}</p>}
       <p className="text-sm text-zinc-600">
-        Added by {item.createdBy} on{""}
+        Added by {item.createdBy} on{" "}
         <time dateTime={item.createdAt.toISOString()}>
           {item.createdAt.toLocaleDateString("en-GB", { dateStyle: "long" })}
         </time>

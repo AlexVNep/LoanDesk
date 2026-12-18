@@ -18,7 +18,7 @@ function itemNotFound(): Refused {
 async function changeIfActive(
   groupId: string,
   itemId: string,
-  changes: { name: string; description?: string } | { status: "retired" },
+  changes: { name: string; description: string } | { status: "retired" },
 ): Promise<boolean> {
   const { matchedCount } = await Equipment.updateOne(
     { _id: itemId, group: groupId, status: "active" },
@@ -39,7 +39,7 @@ const create = groupAction({
   roles: EQUIPMENT_EDITORS,
   schema: equipmentFormSchema,
   run: async ({ name, description }, { user, group, setTarget }) => {
-    // The group comes from the membership checkand the creator from the
+    // The group comes from the membership check, and the creator from the
     // session. Nothing but the name and the description come from the form.
     const item = await Equipment.create({
       group: group.id,

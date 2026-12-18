@@ -15,7 +15,7 @@ export function canEditEquipment(role: Role): boolean {
 
 export type EquipmentSummary = { id: string; name: string };
 
-// The groups active items, sorted by name.
+// The group's active items, sorted by name.
 export async function listActiveEquipment(
   groupId: string,
 ): Promise<EquipmentSummary[]> {
@@ -23,7 +23,7 @@ export async function listActiveEquipment(
   const items = await Equipment.find({ group: groupId, status: "active" })
     .select("name")
     // English sorting rules, so "apple" comes before "Banana". Without them
-    // MongoDB pusts every capital letter before every lowercase one.
+    // MongoDB puts every capital letter before every lowercase one.
     .collation({ locale: "en" })
     .sort({ name: 1 })
     .lean();

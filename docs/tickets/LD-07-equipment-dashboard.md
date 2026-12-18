@@ -1,6 +1,6 @@
 # LD-07 · Equipment dashboard: search, filter, pagination, inline validation
 
-**Type:** Story · **Estimate:** 1 day (day 6) · **Depends on:** LD-06 · **Epic:** [LD-00](LD-00-epic.md)
+**Type:** Story · **Estimate:** 1 day (day 6) · **Depends on:** LD-06 · **Epic:** [LD-00](LD-00-epic.md) · **Guide:** [step by step](../guides/LD-07-equipment-dashboard.md)
 
 ## Story
 

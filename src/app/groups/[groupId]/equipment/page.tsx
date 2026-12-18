@@ -5,9 +5,15 @@ import {
   groupHasEquipment,
   searchEquipment,
 } from "@/lib/equipment";
-import { parseEquipmentQuery } from "@/lib/equipmentQuery";
+import {
+  type EquipmentQuery,
+  equipmentListHref,
+  parseEquipmentQuery,
+  showingText,
+} from "@/lib/equipmentQuery";
 import { requireMembership } from "@/lib/groups";
 import { EquipmentSearch } from "./EquipmentSearch";
+import { Pagination } from "./Pagination";
 
 export default function EquipmentPage({
   params,
@@ -32,7 +38,7 @@ async function EquipmentList({
   const { groupId } = await params;
   const { group, role } = await requireMembership(groupId);
   const query = parseEquipmentQuery(await searchParams);
-  const { items } = await searchEquipment(group.id, query);
+  const { items, total } = await searchEquipment(group.id, query);
 
   return (
     <>
@@ -53,30 +59,56 @@ async function EquipmentList({
       )}
       <EquipmentSearch groupId={group.id} query={query} />
       {items.length === 0 ? (
-        <EmptyList groupId={group.id} />
+        <EmptyList groupId={group.id} query={query} total={total} />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {items.map((item) => (
-            <li key={item.id} className="flex items-center gap-2">
-              <Link
-                href={`/groups/${group.id}/equipment/${item.id}`}
-                className="text-blue-600 underline"
-              >
-                {item.name}
-              </Link>
-              {item.status === "retired" && (
-                <span className="text-sm text-zinc-600">Retired</span>
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          <p>{showingText(query.page, total)}</p>
+          <ul className="flex flex-col gap-2">
+            {items.map((item) => (
+              <li key={item.id} className="flex items-center gap-2">
+                <Link
+                  href={`/groups/${group.id}/equipment/${item.id}`}
+                  className="text-blue-600 underline"
+                >
+                  {item.name}
+                </Link>
+                {item.status === "retired" && (
+                  <span className="text-sm text-zinc-600">Retired</span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <Pagination groupId={group.id} query={query} total={total} />
+        </>
       )}
     </>
   );
 }
 
-// What the list says when it has no items.
-async function EmptyList({ groupId }: { groupId: string }) {
+// What the list says when this page has no items.
+async function EmptyList({
+  groupId,
+  query,
+  total,
+}: {
+  groupId: string;
+  query: EquipmentQuery;
+  total: number;
+}) {
+  if (total > 0) {
+    // Items match, but not enough to reach this page: an old link, say.
+    return (
+      <p>
+        No items on this page.{" "}
+        <Link
+          href={equipmentListHref(groupId, { ...query, page: 1 })}
+          className="text-blue-600 underline"
+        >
+          Go to page 1
+        </Link>
+      </p>
+    );
+  }
   if (await groupHasEquipment(groupId)) {
     return <p>No items match your search.</p>;
   }

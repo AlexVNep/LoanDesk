@@ -1,10 +1,13 @@
 import mongoose from "mongoose";
 import {
   canEditEquipment,
+  type EquipmentSearchResult,
   findEquipment,
-  listActiveEquipment,
+  groupHasEquipment,
   requireEquipment,
+  searchEquipment,
 } from "@/lib/equipment";
+import type { EquipmentQuery } from "@/lib/equipmentQuery";
 import dbConnect from "@/lib/mongodb";
 import { Equipment } from "@/models/Equipment";
 import { User } from "@/models/User";
@@ -60,41 +63,246 @@ describe("canEditEquipment", () => {
   });
 });
 
-describe("listActiveEquipment", () => {
+// The climbing club's plain list, changed only by what a test passes.
+function search(query: Partial<EquipmentQuery> = {}) {
+  return searchEquipment(climbingClub, {
+    q: "",
+    status: "active",
+    page: 1,
+    ...query,
+  });
+}
+
+function namesOf(result: EquipmentSearchResult): string[] {
+  return result.items.map((item) => item.name);
+}
+
+// "Item 01" to "Item 05", for example.
+function itemNames(first: number, last: number): string[] {
+  return Array.from(
+    { length: last - first + 1 },
+    (_, i) => `Item ${String(first + i).padStart(2, "0")}`,
+  );
+}
+
+// Saves Item 01 to Item <count>, last one first, so the order they come
+// back in must come from sorting.
+async function saveItems(count: number): Promise<void> {
+  await Equipment.insertMany(
+    itemNames(1, count)
+      .reverse()
+      .map((name) => ({ group: climbingClub, name, createdBy: oliveId })),
+  );
+}
+
+describe("searchEquipment", () => {
   it("lists the group's active items by name, ignoring case", async () => {
     const camera = await saveItem({ name: "camera" });
     const bike = await saveItem({ name: "Bike" });
     const apple = await saveItem({ name: "apple corer" });
 
-    expect(await listActiveEquipment(climbingClub)).toEqual([
-      { id: apple, name: "apple corer" },
-      { id: bike, name: "Bike" },
-      { id: camera, name: "camera" },
-    ]);
+    expect(await search()).toEqual({
+      items: [
+        { id: apple, name: "apple corer", status: "active" },
+        { id: bike, name: "Bike", status: "active" },
+        { id: camera, name: "camera", status: "active" },
+      ],
+      total: 3,
+    });
   });
 
-  it("leaves out retired items", async () => {
+  it("gives no items and a total of 0 for a group with none", async () => {
+    expect(await search()).toEqual({ items: [], total: 0 });
+  });
+
+  it("leaves out other groups' items, whatever the search and the filter", async () => {
     const tent = await saveItem({ name: "Tent" });
-    await saveItem({ name: "Old tent", status: "retired" });
+    await saveItem({ name: "Tent", group: bookClub });
+    await saveItem({ name: "Tent", group: bookClub, status: "retired" });
 
-    expect(await listActiveEquipment(climbingClub)).toEqual([
-      { id: tent, name: "Tent" },
-    ]);
+    expect(await search({ q: "tent", status: "all" })).toEqual({
+      items: [{ id: tent, name: "Tent", status: "active" }],
+      total: 1,
+    });
   });
 
-  it("leaves out other groups' items", async () => {
-    const tent = await saveItem({ name: "Tent" });
-    await saveItem({ name: "Atlas", group: bookClub });
+  describe("searching", () => {
+    beforeEach(async () => {
+      for (const name of ["Tent", "Big tent", "Tentacle mug", "Bike"]) {
+        await saveItem({ name });
+      }
+    });
 
-    expect(await listActiveEquipment(climbingClub)).toEqual([
-      { id: tent, name: "Tent" },
-    ]);
+    it("finds the search anywhere in a name, ignoring case", async () => {
+      expect(namesOf(await search({ q: "TENT" }))).toEqual([
+        "Big tent",
+        "Tent",
+        "Tentacle mug",
+      ]);
+      expect(namesOf(await search({ q: "ik" }))).toEqual(["Bike"]);
+    });
+
+    it("counts only the items that match", async () => {
+      expect((await search({ q: "tent" })).total).toBe(3);
+    });
+
+    it("gives no items and a total of 0 when nothing matches", async () => {
+      expect(await search({ q: "canoe" })).toEqual({ items: [], total: 0 });
+    });
   });
 
-  it("gives an empty list for a group with no active items", async () => {
+  describe("matching the search exactly as typed", () => {
+    beforeEach(async () => {
+      for (const name of [
+        "Tent (large)",
+        "Regex .* guide",
+        "C:\\Temp folder",
+        "C++ manual",
+        "[draft] poster",
+        "What? sign",
+        "$5 lamp",
+        "Plain stool",
+      ]) {
+        await saveItem({ name });
+      }
+    });
+
+    it.each([
+      ["(", ["Tent (large)"]],
+      [".*", ["Regex .* guide"]],
+      ["\\", ["C:\\Temp folder"]],
+      ["+", ["C++ manual"]],
+      ["[", ["[draft] poster"]],
+      ["?", ["What? sign"]],
+      ["$", ["$5 lamp"]],
+    ])("finds %p only in the names that contain it", async (q, names) => {
+      expect(namesOf(await search({ q }))).toEqual(names);
+    });
+  });
+
+  describe("filtering by status", () => {
+    beforeEach(async () => {
+      await saveItem({ name: "Axe" });
+      await saveItem({ name: "Bike", status: "retired" });
+      await saveItem({ name: "Canoe" });
+    });
+
+    it.each([
+      ["active", ["Axe", "Canoe"]],
+      ["retired", ["Bike"]],
+      ["all", ["Axe", "Bike", "Canoe"]],
+    ] as const)("%s shows %p", async (status, names) => {
+      const result = await search({ status });
+      expect(namesOf(result)).toEqual(names);
+      expect(result.total).toBe(names.length);
+    });
+
+    it("gives each item's status", async () => {
+      const { items } = await search({ status: "all" });
+      expect(items.map((item) => item.status)).toEqual([
+        "active",
+        "retired",
+        "active",
+      ]);
+    });
+
+    it("searches within the filter", async () => {
+      await saveItem({ name: "Old axe", status: "retired" });
+
+      expect(namesOf(await search({ q: "axe" }))).toEqual(["Axe"]);
+      expect(namesOf(await search({ q: "axe", status: "retired" }))).toEqual([
+        "Old axe",
+      ]);
+    });
+  });
+
+  describe("pages", () => {
+    it("puts the first 20 items on page 1, and counts them all", async () => {
+      await saveItems(45);
+
+      const result = await search({ page: 1 });
+      expect(namesOf(result)).toEqual(itemNames(1, 20));
+      expect(result.total).toBe(45);
+    });
+
+    it("puts the next 20 items on page 2", async () => {
+      await saveItems(45);
+
+      expect(namesOf(await search({ page: 2 }))).toEqual(itemNames(21, 40));
+    });
+
+    it("puts what's left on the last page", async () => {
+      await saveItems(45);
+
+      const result = await search({ page: 3 });
+      expect(namesOf(result)).toEqual(itemNames(41, 45));
+      expect(result.total).toBe(45);
+    });
+
+    it("has no items on a page past the end, but still counts them", async () => {
+      await saveItems(45);
+
+      expect(await search({ page: 4 })).toEqual({ items: [], total: 45 });
+      expect(await search({ page: Number.MAX_SAFE_INTEGER })).toEqual({
+        items: [],
+        total: 45,
+      });
+    });
+
+    it("fits exactly 20 items on one page", async () => {
+      await saveItems(20);
+
+      expect(namesOf(await search({ page: 1 }))).toEqual(itemNames(1, 20));
+      expect(await search({ page: 2 })).toEqual({ items: [], total: 20 });
+    });
+
+    it("puts the 21st item on page 2", async () => {
+      await saveItems(21);
+
+      expect(namesOf(await search({ page: 2 }))).toEqual(["Item 21"]);
+    });
+
+    it("orders items with the same name by id, so none is repeated or skipped across pages", async () => {
+      // 25 tents, saved last id first, so the order they're stored in isn't
+      // the order of their ids.
+      const ids = Array.from(
+        { length: 25 },
+        () => new mongoose.Types.ObjectId(),
+      );
+      await Equipment.insertMany(
+        [...ids].reverse().map((_id) => ({
+          _id,
+          group: climbingClub,
+          name: "Tent",
+          createdBy: oliveId,
+        })),
+      );
+
+      const page1 = await search({ page: 1 });
+      const page2 = await search({ page: 2 });
+      expect(page1.items).toHaveLength(20);
+      expect([...page1.items, ...page2.items].map((item) => item.id)).toEqual(
+        ids.map((id) => id.toString()),
+      );
+    });
+  });
+});
+
+describe("groupHasEquipment", () => {
+  it("is false for a group with no items", async () => {
+    expect(await groupHasEquipment(climbingClub)).toBe(false);
+  });
+
+  it("is true for a group with only retired items", async () => {
     await saveItem({ status: "retired" });
 
-    expect(await listActiveEquipment(climbingClub)).toEqual([]);
+    expect(await groupHasEquipment(climbingClub)).toBe(true);
+  });
+
+  it("doesn't count other groups' items", async () => {
+    await saveItem({ group: bookClub });
+
+    expect(await groupHasEquipment(climbingClub)).toBe(false);
   });
 });
 
